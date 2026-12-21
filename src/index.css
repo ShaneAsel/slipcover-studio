@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-brand: #1a93eb;
+  --color-brand-700: #0e6eb5;
+}
+
+:root {
+  --app-bg: #fafaf9;
+  --app-fg: #18181b;
+  --grid-dot: rgba(0, 0, 0, 0.05);
+}
+
+.dark {
+  --app-bg: #1c1c1f;
+  --app-fg: #f4f4f5;
+  --grid-dot: rgba(255, 255, 255, 0.04);
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0)
+      0 0 / 24px 24px,
+    var(--app-bg);
+  color: var(--app-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
