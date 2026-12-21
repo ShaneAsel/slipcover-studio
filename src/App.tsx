@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { exportPdf } from "./exportPdf";
+import { forPrint } from "./print";
 import { FORMATS, FORMAT_LIST } from "./formats";
 import { renderSlipcover } from "./render";
 import { getTextBlocks, type TextBlock } from "./textBlocks";
@@ -698,18 +698,24 @@ export default function App() {
     };
   }, []);
 
-  const onExportPdf = () => {
-    if (!canvasRef.current) return;
-    exportPdf(canvasRef.current, state.format, state.title || spec.id);
-  };
-
-  const onExportPng = () => {
-    if (!canvasRef.current) return;
-    const url = canvasRef.current.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${state.title || spec.id}.png`;
-    a.click();
+  const exportArtwork = async (kind: "pdf" | "png") => {
+    // The preview can still be drawing when the export button is clicked.
+    const canvas = document.createElement("canvas");
+    const filename = state.title || spec.id;
+    try {
+      await renderSlipcover(canvas, forPrint(state), true);
+      if (kind === "pdf") {
+        const { exportPdf } = await import("./exportPdf");
+        exportPdf(canvas, state.format, filename);
+      } else {
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = filename + ".png";
+        link.click();
+      }
+    } catch {
+      window.alert("Couldn’t finish the export. Check your images and try again.");
+    }
   };
 
   const fieldsByGroup = useMemo(() => {
@@ -751,14 +757,16 @@ export default function App() {
               )}
             </button>
             <button
-              onClick={onExportPng}
+              aria-label="Export PNG"
+              onClick={() => void exportArtwork("png")}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-700 rounded-md transition"
             >
               <Tag className="w-4 h-4" />
               <span className="hidden sm:inline">PNG</span>
             </button>
             <button
-              onClick={onExportPdf}
+              aria-label="Export PDF"
+              onClick={() => void exportArtwork("pdf")}
               className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-sm font-semibold text-white bg-[var(--color-brand)] hover:bg-[var(--color-brand-700)] rounded-full transition shadow-sm"
             >
               <Download className="w-4 h-4" />

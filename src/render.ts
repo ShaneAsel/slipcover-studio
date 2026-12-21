@@ -703,6 +703,7 @@ const clipToCircle = (
 export const renderSlipcover = async (
   canvas: HTMLCanvasElement,
   state: SlipcoverState,
+  requireAllImages = false,
 ) => {
   const spec = FORMATS[state.format];
   const totalW = spec.trimW + spec.bleed * 2;
@@ -748,7 +749,8 @@ export const renderSlipcover = async (
         const { w: dW, h: dH } = coverFitSize(img, outerR * 2, outerR * 2);
         drawTransformedImage(ctx, img, cx, cy, dW, dH, placed);
         ctx.restore();
-      } catch {
+      } catch (error) {
+        if (requireAllImages) throw error;
         console.warn("Could not draw the disc image.");
       }
     }
@@ -783,7 +785,8 @@ export const renderSlipcover = async (
       const img = await loadImage(placed.src);
       const rect = panelRect(spec, panel);
       drawPanelImage(ctx, img, rect.x, rect.y, rect.w, rect.h, placed);
-    } catch {
+    } catch (error) {
+      if (requireAllImages) throw error;
       console.warn("Could not draw the image on", panel.label);
     }
   }
